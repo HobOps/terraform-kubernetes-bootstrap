@@ -59,7 +59,8 @@ resource "helm_release" "argocd" {
           ]
         }
       }
-    })
+    }),
+    yamlencode(var.argocd_values),
   ]
 
   lifecycle {
