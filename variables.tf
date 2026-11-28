@@ -335,6 +335,12 @@ variable "argocd_admin_accounts" {
   default     = "apiKey, login"
 }
 
+variable "argocd_values" {
+  description = "Extra Argo CD chart values, applied after the module's (Helm merges them deeply), e.g. SSO: configs.cm.\"oidc.config\" and configs.rbac. Keep secrets out of it: reference them as $<secret>:<key> from a Secret labelled app.kubernetes.io/part-of=argocd."
+  type        = any
+  default     = {}
+}
+
 # --- external-dns ---
 
 variable "external_dns_domain_filters" {

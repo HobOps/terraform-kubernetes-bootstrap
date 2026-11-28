@@ -183,6 +183,32 @@ See [`examples/complete`](examples/complete) for a full thin wrapper (providers,
   picks a pool by label and a fixed IP with the `lbipam.cilium.io/ips`
   annotation.
 
+### Argo CD SSO and other chart values
+
+`argocd_values` is applied after the module's own values (Helm merges them
+deeply). OIDC against an external provider, with the client secret kept in a
+Secret of its own instead of the Helm values:
+
+```hcl
+  argocd_values = {
+    configs = {
+      cm = {
+        "oidc.config" = yamlencode({
+          name            = "SSO"
+          issuer          = "https://sso.example.com/application/o/argocd/"
+          clientID        = "argocd"
+          clientSecret    = "$argocd-oidc:clientSecret" # Secret labelled app.kubernetes.io/part-of=argocd
+          requestedScopes = ["openid", "profile", "email"]
+        })
+      }
+      rbac = {
+        "policy.csv" = "g, argocd-admins, role:admin"
+        scopes       = "[groups]"
+      }
+    }
+  }
+```
+
 ### Without Cilium (GKE): Traefik
 
 On clusters that bring their own CNI and load balancers (GKE, EKS, ...), turn
